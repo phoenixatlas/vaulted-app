@@ -55,9 +55,22 @@ def build_letterhead_pdf() -> bytes:
     c.setAuthor("Phoenix-Atlas Technologies Ltd")
     c.setSubject("Reusable company letterhead")
 
+    _draw_chrome(c)
     width, height = A4
+    y_top = height - 22 * mm
+    # ----- Date helper line (subtle grey so it blends in when printed) -----
+    y_body = y_top - 30 * mm
+    c.setFillColor(INK_SUBTLE)
+    c.setFont("Helvetica", 9)
+    c.drawRightString(width - 20 * mm, y_body, datetime.now(timezone.utc).strftime("%d %B %Y"))
+    c.save()
+    return buf.getvalue()
 
-    # ----- Header -----
+
+def _draw_chrome(c, doc=None) -> None:
+    """Header (logo + address, gold rules) and Companies House footer — every page."""
+    c.saveState()
+    width, height = A4
     y_top = height - 22 * mm
 
     # Phoenix-Atlas company logo
@@ -81,15 +94,6 @@ def build_letterhead_pdf() -> bytes:
     c.setStrokeColor(DIVIDER)
     c.setLineWidth(0.4)
     c.line(20 * mm, y_top - 15.5 * mm, width - 20 * mm, y_top - 15.5 * mm)
-
-    # ----- Date & subject helper lines (printed in subtle grey so they're
-    #       visible on screen but blend in when the sheet is printed and
-    #       written on by hand) -----
-    y_body = y_top - 30 * mm
-    c.setFillColor(INK_SUBTLE)
-    c.setFont("Helvetica", 9)
-    today = datetime.now(timezone.utc).strftime("%d %B %Y")
-    c.drawRightString(width - 20 * mm, y_body, today)
 
     # ----- Footer -----
     yf = 14 * mm
@@ -118,8 +122,62 @@ def build_letterhead_pdf() -> bytes:
     c.setFillColor(INK_SUBTLE)
     c.setFont("Helvetica", 7)
     c.drawRightString(width - 20 * mm, yf + 1 * mm, "umar.sani@phoenix-atlas.com")
+    if doc is not None and doc.page > 1:
+        c.setFont("Helvetica", 7)
+        c.drawCentredString(width / 2, yf - 4 * mm, f"Page {doc.page}")
+    c.restoreState()
 
-    c.save()
+
+# ============================================================================
+# COMPOSED LETTER — admin types the letter, we render it on the letterhead
+# ============================================================================
+LETTER_DEFAULTS = {
+    "signoff": "Yours sincerely,", "signer_name": "Umar Sani",
+    "signer_title": "Founder & CEO, Phoenix-Atlas Technologies Ltd",
+}
+
+
+def _letter(fields: dict) -> dict:
+    f = {**LETTER_DEFAULTS, **{k: (v or "").strip() for k, v in fields.items() if isinstance(v, str)}}
+    for k, v in LETTER_DEFAULTS.items():
+        f[k] = f.get(k) or v
+    f["date"] = f.get("date") or datetime.now(timezone.utc).strftime("%d %B %Y")
+    f["paragraphs"] = [p.strip() for p in (f.get("body") or "").replace("\r\n", "\n").split("\n\n") if p.strip()]
+    f["recipient_lines"] = [l for l in (f.get("recipient") or "").splitlines() if l.strip()]
+    return f
+
+
+def build_letter_pdf(fields: dict) -> bytes:
+    """Multi-page A4 letter on the Phoenix-Atlas letterhead (header/footer on every page)."""
+    from xml.sax.saxutils import escape
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
+    f = _letter(fields)
+    buf = BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
+                            topMargin=46 * mm, bottomMargin=32 * mm,
+                            title=f.get("subject") or "Letter", author="Phoenix-Atlas Technologies Ltd")
+    base = ParagraphStyle("b", fontName="Helvetica", fontSize=10.5, leading=15, textColor=INK)
+    right = ParagraphStyle("r", parent=base, alignment=2, textColor=INK_SUBTLE, fontSize=9.5)
+    subj = ParagraphStyle("s", parent=base, fontName="Helvetica-Bold")
+    sub = ParagraphStyle("t", parent=base, textColor=INK_SUBTLE, fontSize=9.5)
+    e = lambda t: escape(t).replace("\n", "<br/>")  # noqa: E731
+
+    story = [Paragraph(e(f["date"]), right), Spacer(1, 6 * mm)]
+    for line in f["recipient_lines"]:
+        story.append(Paragraph(e(line), base))
+    if f["recipient_lines"]:
+        story.append(Spacer(1, 6 * mm))
+    if f.get("subject"):
+        story += [Paragraph("Re: " + e(f["subject"]), subj), Spacer(1, 4 * mm)]
+    if f.get("salutation"):
+        story += [Paragraph(e(f["salutation"]), base), Spacer(1, 3 * mm)]
+    for para in f["paragraphs"]:
+        story += [Paragraph(e(para), base), Spacer(1, 3.5 * mm)]
+    story += [Spacer(1, 4 * mm), Paragraph(e(f["signoff"]), base), Spacer(1, 14 * mm),
+              Paragraph(f"<b>{e(f['signer_name'])}</b>", base), Paragraph(e(f["signer_title"]), sub)]
+    doc.build(story, onFirstPage=_draw_chrome, onLaterPages=_draw_chrome)
     return buf.getvalue()
 
 
@@ -172,8 +230,8 @@ def _add_horizontal_rule(paragraph, color_hex: str, size: int = 8) -> None:
     p_pr.append(p_bdr)
 
 
-def build_letterhead_docx() -> bytes:
-    """Render an editable DOCX letterhead template."""
+def build_letterhead_docx(fields: dict | None = None) -> bytes:
+    """Render an editable DOCX letterhead template, or a composed letter when ``fields`` is given."""
     doc = Document()
 
     # --- Page margins ---
@@ -235,6 +293,44 @@ def build_letterhead_docx() -> bytes:
     rule_p = header.add_paragraph()
     _add_horizontal_rule(rule_p, _GOLD_HEX, size=12)
 
+    if fields is not None:
+        _letter_body_docx(doc, _letter(fields))
+    else:
+        _placeholder_body_docx(doc)
+    _footer_docx(section)
+    buf = BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
+
+
+def _letter_body_docx(doc, f: dict) -> None:
+    date_p = doc.add_paragraph()
+    date_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    _run(date_p, f["date"], size=10, color=_SUBTLE_HEX)
+    for line in f["recipient_lines"]:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(0)
+        _run(p, line, size=11)
+    doc.add_paragraph()
+    if f.get("subject"):
+        _run(doc.add_paragraph(), "Re: " + f["subject"], bold=True, size=11)
+    if f.get("salutation"):
+        _run(doc.add_paragraph(), f["salutation"], size=11)
+    for para in f["paragraphs"]:
+        p = doc.add_paragraph()
+        for i, line in enumerate(para.split("\n")):
+            if i:
+                p.add_run().add_break()
+            _run(p, line, size=11)
+    doc.add_paragraph()
+    _run(doc.add_paragraph(), f["signoff"], size=11)
+    doc.add_paragraph()
+    doc.add_paragraph()
+    _run(doc.add_paragraph(), f["signer_name"], bold=True, size=11)
+    _run(doc.add_paragraph(), f["signer_title"], size=10, color=_SUBTLE_HEX)
+
+
+def _placeholder_body_docx(doc) -> None:
     # ========== BODY — placeholder paragraphs for the user to type over ==========
     date_p = doc.add_paragraph()
     date_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -264,8 +360,8 @@ def build_letterhead_docx() -> bytes:
 
     body = doc.add_paragraph()
     _run(body,
-         "[Type your letter here. This template keeps the Phoenix-Atlas / "
-         "Vaulted branding on every page you add — the header and footer "
+         "[Type your letter here. This template keeps the Phoenix-Atlas "
+         "branding on every page you add — the header and footer "
          "repeat automatically.]",
          italic=True, size=11, color=_SUBTLE_HEX)
 
@@ -284,6 +380,8 @@ def build_letterhead_docx() -> bytes:
     _run(role, "Founder & CEO, Phoenix-Atlas Technologies Ltd",
          size=10, color=_SUBTLE_HEX)
 
+
+def _footer_docx(section) -> None:
     # ========== FOOTER ==========
     footer = section.footer
     for p in list(footer.paragraphs):
@@ -323,8 +421,3 @@ def build_letterhead_docx() -> bytes:
     rfp2 = rf.add_paragraph()
     rfp2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     _run(rfp2, "umar.sani@phoenix-atlas.com", size=7.5, color=_SUBTLE_HEX)
-
-    # ========== Serialise ==========
-    buf = BytesIO()
-    doc.save(buf)
-    return buf.getvalue()

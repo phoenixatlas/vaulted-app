@@ -21,6 +21,7 @@ export { KotaniSmokeTestCard } from "./KotaniSmokeTestCard";
 export { KotaniSettlementsCard } from "./KotaniSettlementsCard";
 export { PartnerUseCaseCard } from "./PartnerUseCaseCard";
 export { LetterheadCard } from "./LetterheadCard";
+export { LetterComposerCard } from "./LetterComposerCard";
 export { ToolsCard } from "./ToolsCard";
 export { WeeklyDigestCard } from "./WeeklyDigestCard";
 export { WaitlistSyncCard } from "./WaitlistSyncCard";

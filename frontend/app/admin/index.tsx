@@ -36,6 +36,7 @@ import {
   KotaniSettlementsCard,
   PartnerUseCaseCard,
   LetterheadCard,
+  LetterComposerCard,
   ToolsCard,
   WeeklyDigestCard,
   WaitlistSyncCard,
@@ -340,6 +341,8 @@ function AdminHomeInner() {
           <BookClicksCard data={bookClicks} loading={loading} errorMsg={cardErrors.bookClicks} />
 
           <LetterheadCard />
+
+          <LetterComposerCard />
 
           <PartnerUseCaseCard
             sendsData={useCaseSends}

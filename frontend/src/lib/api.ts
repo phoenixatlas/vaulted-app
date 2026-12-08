@@ -66,7 +66,7 @@ export function registerUnauthorizedHandler(handler: UnauthorizedHandler | null)
 // trigger reuse-detection on the server and nuke the session family).
 let _refreshInFlight: Promise<string | null> | null = null;
 
-async function refreshAccessToken(): Promise<string | null> {
+export async function refreshAccessToken(): Promise<string | null> {
   if (_refreshInFlight) return _refreshInFlight;
   _refreshInFlight = (async () => {
     const rt = await getRefreshToken();

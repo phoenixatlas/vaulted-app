@@ -15,11 +15,16 @@ when Word Online isn't the system handler).
 """
 from __future__ import annotations
 
-from fastapi import APIRouter
+import re
+from typing import Literal
+
+from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from io import BytesIO
+from pydantic import BaseModel, Field
 
-from letterhead import build_letterhead_pdf, build_letterhead_docx
+from deps import require_admin
+from letterhead import build_letter_pdf, build_letterhead_pdf, build_letterhead_docx
 
 router = APIRouter()
 
@@ -51,4 +56,32 @@ async def letterhead_docx():
             "Content-Disposition": 'attachment; filename="Phoenix-Atlas-Letterhead.docx"',
             "Cache-Control": "public, max-age=3600",
         },
+    )
+
+
+# ---- Letter composer (admin only) ----------------------------------------------
+class LetterIn(BaseModel):
+    format: Literal["pdf", "docx"] = "pdf"
+    date: str = Field(default="", max_length=60)
+    recipient: str = Field(default="", max_length=600)   # name + address, one per line
+    subject: str = Field(default="", max_length=200)
+    salutation: str = Field(default="", max_length=120)
+    body: str = Field(min_length=1, max_length=20000)    # blank line = new paragraph
+    signoff: str = Field(default="", max_length=80)
+    signer_name: str = Field(default="", max_length=120)
+    signer_title: str = Field(default="", max_length=160)
+
+
+DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+@router.post("/admin/letter")
+async def compose_letter(body: LetterIn, _admin=Depends(require_admin)):
+    fields = body.model_dump(exclude={"format"})
+    data = build_letter_pdf(fields) if body.format == "pdf" else build_letterhead_docx(fields)
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", body.subject or "Letter").strip("-")[:50] or "Letter"
+    return StreamingResponse(
+        BytesIO(data), media_type="application/pdf" if body.format == "pdf" else DOCX_MIME,
+        headers={"Content-Disposition": f'attachment; filename="Phoenix-Atlas-{slug}.{body.format}"',
+                 "Cache-Control": "no-store"},
     )
