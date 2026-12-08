@@ -1,0 +1,34 @@
+{
+  "summary": "Frontend test of the Admin Letter Composer on the Expo web preview at a 390x844 viewport, using the injected admin JWT. 13/13 checks passed. The card (testID letter-composer) sits below the letterhead card. All 7 inputs are present and the sign-off fields are prefilled. Submitting with an empty body shows 'Type the body of your letter first.' PDF and Word downloads give Phoenix-Atlas-TEST-Partnership-enquiry.pdf (valid %PDF, about 456KB) and .docx (valid PK zip, about 341KB). letter-result shows 'Downloaded ...' for each. The draft survives a reload. letter-clear resets the fields to defaults, removes the result message, and the cleared state survives a reload. The letterhead-pdf and letterhead-docx downloads still work. No page errors. Note: the PreviewAcknowledgementGate risk modal sits over /admin until it is accepted. Tests set localStorage 'vaulted.preview.ack.version'='2026-07-preview-v1' to dismiss it. On web, AdminBiometricGate let the page through. No deprecated Expo packages were found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Letter download after access-token expiry", "issue": "LetterComposerCard calls fetch() directly with getToken(), so it skips the 401 → /auth/refresh retry that the shared api() client in src/lib/api.ts does. Access tokens last 1h. After that, Download fails with 'Download failed (HTTP 401)' until another call refreshes the token. Reference: /app/frontend/src/features/admin/LetterComposerCard.tsx:56-61", "affected_testIDs": ["letter-download-pdf", "letter-download-docx"]}
+    ],
+    "design_issues": [
+      {"screen": "/admin Write a letter card", "issues": [
+        "Labels sit only about 4px below the field above (and below the subtitle), so the form looks cramped. Add about 12px marginTop to the labels.",
+        "Single-line inputs (letter-subject, letter-salutation, letter-signoff, letter-signer_name, letter-signer_title) are 33px tall, under the 44px touch-target minimum.",
+        "The floating chat button on the right edge covers part of the letter-body textarea and the card border on mobile."
+      ]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/tests/ui/letter_composer_ui.py"],
+  "action_items": [
+    "LetterComposerCard: on a 401, run the same refresh-and-retry as api(). Either export a helper (refreshAccessToken) from src/lib/api.ts or add a raw/blob option to api(). Otherwise long admin sessions will fail to download.",
+    "Optional polish: add spacing above the composer labels and make the inputs at least 44px tall."
+  ],
+  "critical_code_review_comments": [
+    "If there is no token, getToken() returns '' and the request is sent as 'Bearer '. Harmless (backend returns 401), but the error message could tell the user to sign in again instead of showing 'HTTP 401'.",
+    "Draft letters are stored unencrypted in localStorage/AsyncStorage on the device. This is acceptable because the UI says so."
+  ],
+  "updated_files": ["/app/tests/ui/letter_composer_ui.py (new standalone script; playwright is not installed in the container, so the run went through the browser_automation tool)"],
+  "success_rate": {"backend": "not tested (frontend-only request)", "frontend": "100% (13/13)"},
+  "seed_data_creation": "None. Only the localStorage draft was used, and it was cleared at the end.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "To reach /admin on web: localStorage.setItem('vaulted_token', JSON.stringify(jwt)) and localStorage.setItem('vaulted.preview.ack.version','2026-07-preview-v1'). Without the second key, the risk modal intercepts every click. Draft key: 'admin_letter_draft'.",
+  "rca_of_issue": ""
+}
