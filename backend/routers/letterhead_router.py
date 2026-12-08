@@ -32,7 +32,7 @@ async def letterhead_pdf():
         BytesIO(pdf_bytes),
         media_type="application/pdf",
         headers={
-            "Content-Disposition": 'attachment; filename="Vaulted-Letterhead.pdf"',
+            "Content-Disposition": 'attachment; filename="Phoenix-Atlas-Letterhead.pdf"',
             "Cache-Control": "public, max-age=3600",
         },
     )
@@ -48,7 +48,7 @@ async def letterhead_docx():
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         ),
         headers={
-            "Content-Disposition": 'attachment; filename="Vaulted-Letterhead.docx"',
+            "Content-Disposition": 'attachment; filename="Phoenix-Atlas-Letterhead.docx"',
             "Cache-Control": "public, max-age=3600",
         },
     )
