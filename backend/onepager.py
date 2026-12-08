@@ -132,7 +132,7 @@ def _draw_footer(c: rl_canvas.Canvas, width: float) -> None:
     c.drawString(
         22 * mm, y + 2 * mm,
         "Phoenix-Atlas Technologies Ltd (England & Wales, Companies House "
-        "16712430). Registered office: 71-75 Shelton Street, London, WC2H 9JQ.",
+        "17432346). Registered office: 128 City Road, London, EC1V 2NX, United Kingdom.",
     )
     c.drawString(
         22 * mm, y - 1 * mm,

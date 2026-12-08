@@ -91,7 +91,7 @@ def _draw_page_chrome(c: rl_canvas.Canvas, width: float, height: float, page_num
     c.line(20 * mm, 14 * mm, width - 15 * mm, 14 * mm)
     c.setFillColor(INK_SUBTLE)
     c.setFont("Helvetica", 7)
-    c.drawString(20 * mm, 10 * mm, "Phoenix-Atlas Technologies Ltd · Companies House 16712430 · London")
+    c.drawString(20 * mm, 10 * mm, "Phoenix-Atlas Technologies Ltd · Companies House 17432346 · London")
     c.setFillColor(GOLD_DEEP)
     c.setFont("Helvetica-Bold", 7)
     c.drawRightString(width - 15 * mm, 10 * mm, f"{page_num} / {total_pages}  ·  phoenix-atlas.com")

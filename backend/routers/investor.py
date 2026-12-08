@@ -229,7 +229,7 @@ def _signature_block(pdf_type: str = "one-pager") -> str:
         '</tr>'
         '</table>'
         '<p style="margin: 16px 0 0; font-size: 11px; color: #999;">'
-        'Phoenix-Atlas Technologies Ltd &middot; Companies House 16712430 &middot; London, UK<br>'
+        'Phoenix-Atlas Technologies Ltd &middot; Companies House 17432346 &middot; London, UK<br>'
         'Not an offer to invest or a financial promotion. Confidential.'
         '</p>'
     )

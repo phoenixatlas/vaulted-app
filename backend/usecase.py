@@ -238,9 +238,9 @@ def _draw_header(c, width: float, height: float) -> float:
     # Right contact block
     c.setFillColor(INK)
     c.setFont("Helvetica", 8.5)
-    c.drawRightString(width - 20 * mm, y_top + 1 * mm, "71-75 Shelton Street")
+    c.drawRightString(width - 20 * mm, y_top + 1 * mm, "128 City Road")
     c.drawRightString(width - 20 * mm, y_top - 3 * mm,
-                      "London, WC2H 9JQ, United Kingdom")
+                      "London, EC1V 2NX, United Kingdom")
     c.setFillColor(GOLD_DEEP)
     c.setFont("Helvetica-Bold", 8.5)
     c.drawRightString(width - 20 * mm, y_top - 8 * mm,
@@ -269,10 +269,10 @@ def _draw_footer(c, width: float, page_num: int, total_pages: int) -> None:
     c.setFillColor(INK_SUBTLE)
     c.setFont("Helvetica", 7)
     c.drawString(20 * mm, yf + 4 * mm,
-                 "Phoenix-Atlas Technologies Ltd  ·  Companies House 16712430  "
+                 "Phoenix-Atlas Technologies Ltd  ·  Companies House 17432346  "
                  "·  Registered in England & Wales")
     c.drawString(20 * mm, yf + 1 * mm,
-                 "Registered office: 71-75 Shelton Street, London, WC2H 9JQ.")
+                 "Registered office: 128 City Road, London, EC1V 2NX, United Kingdom.")
 
     c.setFillColor(GOLD_DEEP)
     c.setFont("Helvetica-Bold", 7.5)
@@ -615,10 +615,10 @@ def build_psb_usecase_docx(**overrides) -> bytes:
 
     r1 = right_cell.paragraphs[0]
     r1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    _run(r1, "71-75 Shelton Street", size=9, color=_INK_HEX)
+    _run(r1, "128 City Road", size=9, color=_INK_HEX)
     r2 = right_cell.add_paragraph()
     r2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    _run(r2, "London, WC2H 9JQ, United Kingdom", size=9, color=_INK_HEX)
+    _run(r2, "London, EC1V 2NX, United Kingdom", size=9, color=_INK_HEX)
     r3 = right_cell.add_paragraph()
     r3.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     _run(r3, "umar.sani@phoenix-atlas.com",
@@ -748,11 +748,11 @@ def build_psb_usecase_docx(**overrides) -> bytes:
     lf, rf = footer_tbl.rows[0].cells
     fp1 = lf.paragraphs[0]
     _run(fp1,
-         "Phoenix-Atlas Technologies Ltd  ·  Companies House 16712430  "
+         "Phoenix-Atlas Technologies Ltd  ·  Companies House 17432346  "
          "·  Registered in England & Wales",
          size=7.5, color=_SUBTLE_HEX)
     fp2 = lf.add_paragraph()
-    _run(fp2, "Registered office: 71-75 Shelton Street, London, WC2H 9JQ.",
+    _run(fp2, "Registered office: 128 City Road, London, EC1V 2NX, United Kingdom.",
          size=7.5, color=_SUBTLE_HEX)
     rfp1 = rf.paragraphs[0]
     rfp1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -885,8 +885,8 @@ def build_usecase_cover_html(
 
       <div style="border-top:1px solid #2a2320;margin:28px 0 14px"></div>
       <p style="font-size:10.5px;color:#6d7a73;margin:0;line-height:16px">
-        Phoenix-Atlas Technologies Ltd · Companies House 16712430 · Registered in England &amp; Wales ·<br/>
-        Registered office: 71-75 Shelton Street, London WC2H 9JQ, United Kingdom
+        Phoenix-Atlas Technologies Ltd · Companies House 17432346 · Registered in England &amp; Wales ·<br/>
+        Registered office: 128 City Road, London, EC1V 2NX, United Kingdom
       </p>
     </div>
     """

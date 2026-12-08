@@ -79,8 +79,8 @@ def _draw_chrome(c, doc=None) -> None:
     # Right-aligned contact block
     c.setFillColor(INK)
     c.setFont("Helvetica", 8.5)
-    c.drawRightString(width - 20 * mm, y_top + 1 * mm, "71-75 Shelton Street")
-    c.drawRightString(width - 20 * mm, y_top - 3 * mm, "London, WC2H 9JQ, United Kingdom")
+    c.drawRightString(width - 20 * mm, y_top + 1 * mm, "128 City Road")
+    c.drawRightString(width - 20 * mm, y_top - 3 * mm, "London, EC1V 2NX, United Kingdom")
     c.setFillColor(GOLD_DEEP)
     c.setFont("Helvetica-Bold", 8.5)
     c.drawRightString(width - 20 * mm, y_top - 8 * mm, "umar.sani@phoenix-atlas.com")
@@ -108,12 +108,12 @@ def _draw_chrome(c, doc=None) -> None:
     c.setFont("Helvetica", 7)
     c.drawString(
         20 * mm, yf + 4 * mm,
-        "Phoenix-Atlas Technologies Ltd  ·  Companies House 16712430  ·  "
+        "Phoenix-Atlas Technologies Ltd  ·  Companies House 17432346  ·  "
         "Registered in England & Wales",
     )
     c.drawString(
         20 * mm, yf + 1 * mm,
-        "Registered office: 71-75 Shelton Street, London, WC2H 9JQ.",
+        "Registered office: 128 City Road, London, EC1V 2NX, United Kingdom.",
     )
 
     c.setFillColor(GOLD_DEEP)
@@ -280,10 +280,10 @@ def build_letterhead_docx(fields: dict | None = None) -> bytes:
     # Right: contact block
     r1 = right_cell.paragraphs[0]
     r1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    _run(r1, "71-75 Shelton Street", size=9, color=_INK_HEX)
+    _run(r1, "128 City Road", size=9, color=_INK_HEX)
     r2 = right_cell.add_paragraph()
     r2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    _run(r2, "London, WC2H 9JQ, United Kingdom", size=9, color=_INK_HEX)
+    _run(r2, "London, EC1V 2NX, United Kingdom", size=9, color=_INK_HEX)
     r3 = right_cell.add_paragraph()
     r3.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     _run(r3, "umar.sani@phoenix-atlas.com",
@@ -408,11 +408,11 @@ def _footer_docx(section) -> None:
 
     lf, rf = footer_tbl.rows[0].cells
     fp1 = lf.paragraphs[0]
-    _run(fp1, "Phoenix-Atlas Technologies Ltd  ·  Companies House 16712430  "
+    _run(fp1, "Phoenix-Atlas Technologies Ltd  ·  Companies House 17432346  "
               "·  Registered in England & Wales",
          size=7.5, color=_SUBTLE_HEX)
     fp2 = lf.add_paragraph()
-    _run(fp2, "Registered office: 71-75 Shelton Street, London, WC2H 9JQ.",
+    _run(fp2, "Registered office: 128 City Road, London, EC1V 2NX, United Kingdom.",
          size=7.5, color=_SUBTLE_HEX)
 
     rfp1 = rf.paragraphs[0]

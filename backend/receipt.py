@@ -253,9 +253,9 @@ def build_offramp_receipt_pdf(tx: dict, user: Optional[dict] = None) -> bytes:
     c.setFillColor(INK_SUBTLE)
     c.setFont("Helvetica", 7)
     c.drawString(20 * mm, yf + 4 * mm,
-                 "Phoenix-Atlas Technologies Ltd  ·  Companies House 16712430  ·  Registered in England & Wales")
+                 "Phoenix-Atlas Technologies Ltd  ·  Companies House 17432346  ·  Registered in England & Wales")
     c.drawString(20 * mm, yf + 1 * mm,
-                 "Registered office: 71-75 Shelton Street, London, WC2H 9JQ.")
+                 "Registered office: 128 City Road, London, EC1V 2NX, United Kingdom.")
 
     c.setFillColor(GOLD_DEEP)
     c.setFont("Helvetica-Bold", 7.5)
@@ -314,6 +314,6 @@ def offramp_receipt_email_html(tx: dict, user: Optional[dict] = None) -> str:
         Spot anything off? Just reply to this email within 24h.
       </p>
       <div style="border-top:1px solid #2a2320;margin:28px 0 16px"></div>
-      <p style="font-size:11px;color:#6d7a73;margin:0">Vaulted · Phoenix-Atlas Technologies Ltd · Companies House 16712430 · UK</p>
+      <p style="font-size:11px;color:#6d7a73;margin:0">Vaulted · Phoenix-Atlas Technologies Ltd · Companies House 17432346 · UK</p>
     </div>
     """
